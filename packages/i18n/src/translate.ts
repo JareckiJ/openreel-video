@@ -9,6 +9,7 @@ const loaders: Record<Exclude<Locale, "en">, () => Promise<Dictionary>> = {
   fr: async () => (await import("./fr.json")).default,
   tr: async () => (await import("./tr.json")).default,
   vi: async () => (await import("./vi.json")).default,
+  pl: async () => (await import("./pl.json")).default,
 };
 const cached = new Map<Locale, Dictionary>();
 const pending = new Map<Locale, Promise<void>>();

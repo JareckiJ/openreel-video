@@ -5,6 +5,7 @@ const languages = [
   { locale: "fr", file: "Fichier", settingsMenu: "Paramètres et clés API…", settings: "Paramètres", exportMenu: "Exporter…", exportTitle: "Exporter" },
   { locale: "cs", file: "Soubor", settingsMenu: "Nastavení a klíče API…", settings: "Nastavení", exportMenu: "Exportovat…", exportTitle: "Exportovat" },
   { locale: "tr", file: "Dosya", settingsMenu: "Ayarlar ve API anahtarları…", settings: "Ayarlar", exportMenu: "Dışa aktar…", exportTitle: "Dışa aktar" },
+  { locale: "pl", file: "Plik", settingsMenu: "Ustawienia i klucze API…", settings: "Ustawienia", exportMenu: "Eksportuj…", exportTitle: "Eksportuj" },
   { locale: "vi", file: "Tệp", settingsMenu: "Cài đặt và khóa API…", settings: "Cài đặt", exportMenu: "Xuất…", exportTitle: "Xuất" },
 ];
 
