@@ -1,9 +1,9 @@
-export const LOCALES = ["en", "zh-CN", "cs", "fr", "tr", "vi"] as const;
+export const LOCALES = ["en", "zh-CN", "cs", "fr", "tr", "vi", "pl"] as const;
 export type Locale = typeof LOCALES[number];
 export type LanguagePreference = "system" | Locale;
 
 export const LANGUAGE_NAMES: Record<Locale, string> = {
-  en: "English", "zh-CN": "简体中文", cs: "Čeština", fr: "Français", tr: "Türkçe", vi: "Tiếng Việt",
+  en: "English", "zh-CN": "简体中文", cs: "Čeština", fr: "Français", tr: "Türkçe", vi: "Tiếng Việt", pl: "Polski",
 };
 
 export const LANGUAGE_STORAGE_KEY = "openreel.language";
