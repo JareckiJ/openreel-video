@@ -1,0 +1,78 @@
+name: Build Windows
+
+# Windows-only build of the desktop app (unsigned NSIS installer).
+# The installer is attached to a GitHub prerelease instead of an Actions
+# artifact, so it does not count against the Actions storage quota.
+
+# Runs on every push to the build/windows branch (and manually once this file
+# is on the default branch).
+on:
+  push:
+    branches: [build/windows]
+  workflow_dispatch:
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build WASM modules
+        run: pnpm build:wasm
+
+      - name: Fetch ffmpeg binaries
+        run: pnpm --filter @openreel/desktop fetch:ffmpeg
+
+      # The inline-env build:renderer script does not run under Windows cmd.exe,
+      # so set OPENREEL_DESKTOP at the step level here.
+      - name: Build renderer
+        run: pnpm --filter @openreel/web build
+        env:
+          OPENREEL_DESKTOP: "1"
+          NODE_OPTIONS: --max-old-space-size=6144
+
+      - name: Build main + preload
+        run: pnpm --filter @openreel/desktop build:main
+
+      - name: Package (unsigned)
+        working-directory: apps/desktop
+        shell: bash
+        run: pnpm exec electron-builder --win --publish never
+
+      - name: Attach installer to a prerelease
+        working-directory: apps/desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(release/OpenReel-*.exe)
+          if [ ${#files[@]} -eq 0 ]; then echo "::error::No installer was produced."; exit 1; fi
+          tag="windows-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Windows build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})" \
+            --notes "Unsigned Windows installer built from ${GITHUB_SHA} on ${GITHUB_REF_NAME}."
